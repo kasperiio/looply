@@ -12,8 +12,8 @@ export const LOCATE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" he
 export const startIcon = L.divIcon({
   html: `<div style="
     width:16px;height:16px;border-radius:50%;
-    background:#a3e635;border:3px solid #030712;
-    box-shadow:0 0 8px #a3e635,0 0 16px rgba(163,230,53,0.4);
+    background:rgb(var(--c-accent));border:3px solid rgb(var(--c-canvas));
+    box-shadow:0 0 8px rgb(var(--c-accent)),0 0 16px rgb(var(--c-accent) / 0.4);
   "></div>`,
   className: '',
   iconSize: [16, 16],
@@ -27,8 +27,8 @@ export const startIcon = L.divIcon({
 export function directionIcon(bearing) {
   return L.divIcon({
     html: `<svg width="14" height="14" viewBox="0 0 14 14" style="transform:rotate(${Math.round(bearing)}deg)">
-      <path d="M3 10 L7 4 L11 10" fill="none" stroke="#030712" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M3 10 L7 4 L11 10" fill="none" stroke="#f9fafb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3 10 L7 4 L11 10" fill="none" style="stroke:rgb(var(--c-canvas))" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3 10 L7 4 L11 10" fill="none" style="stroke:rgb(var(--c-ink))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
     className: '',
     iconSize: [14, 14],
@@ -39,8 +39,8 @@ export function directionIcon(bearing) {
 export const waypointIcon = L.divIcon({
   html: `<div style="
     width:12px;height:12px;border-radius:50%;
-    background:#38bdf8;border:2px solid #030712;
-    box-shadow:0 0 8px rgba(56,189,248,0.55);
+    background:rgb(var(--c-info));border:2px solid rgb(var(--c-canvas));
+    box-shadow:0 0 8px rgb(var(--c-info) / 0.55);
   "></div>`,
   className: '',
   iconSize: [12, 12],

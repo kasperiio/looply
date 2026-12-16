@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { FLOAT_CARD } from './styles.js';
 
 export default function SearchAreaBanner({ showSearchButton, areaPoint, onSearchInArea, onClearArea }) {
   if (showSearchButton) {
@@ -7,7 +8,7 @@ export default function SearchAreaBanner({ showSearchButton, areaPoint, onSearch
         <button
           type="button"
           onClick={onSearchInArea}
-          className="px-4 py-2 rounded-full bg-gray-950/90 backdrop-blur-sm border border-sky-400/30 text-sky-300 text-sm font-medium shadow-2xl hover:border-sky-400/50 hover:text-sky-200 transition-colors"
+          className={`h-10 px-5 rounded-full text-info text-[13px] font-bold hover:bg-surface-hover transition-[background-color,transform] duration-150 active:scale-[0.97] ${FLOAT_CARD}`}
         >
           Search in this area
         </button>
@@ -19,12 +20,12 @@ export default function SearchAreaBanner({ showSearchButton, areaPoint, onSearch
 
   return (
     <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[640]">
-      <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-950/90 backdrop-blur-sm border border-sky-400/20 text-sky-300 text-xs font-medium shadow-2xl">
+      <div className={`flex items-center gap-2 pl-4 pr-2 py-1.5 rounded-full text-info text-xs font-semibold ${FLOAT_CARD}`}>
         <span>Including selected area</span>
         <button
           type="button"
           onClick={onClearArea}
-          className="text-sky-300/80 hover:text-sky-100 transition-colors"
+          className="w-6 h-6 flex items-center justify-center rounded-full text-ink-subtle hover:text-ink hover:bg-surface-hover transition-colors"
           aria-label="Clear selected area"
         >
           <X size={12} />

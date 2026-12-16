@@ -11,7 +11,7 @@ import { haversineKm } from '../utils/circularRoute';
 import {
   SURFACE_LABEL,
   SURFACE_CLASS,
-  SURFACE_COLOR,
+  surfaceColors,
   ELEVATION_CHART_MARGIN,
   ELEVATION_CHART_Y_AXIS_WIDTH,
   ELEVATION_CHART_LEFT_GUTTER_PX,
@@ -29,12 +29,13 @@ function segmentDistanceKm(seg) {
 /**
  * Surface strips sized by route distance (same scale as the elevation X axis).
  */
-function SurfaceTimeline({ segments, hoverProgress }) {
+function SurfaceTimeline({ segments, hoverProgress, palette }) {
   if (!segments?.length) return null;
 
   const segmentDists = segments.map(segmentDistanceKm);
   const totalKm = segmentDists.reduce((sum, d) => sum + d, 0);
   if (totalKm <= 0) return null;
+  const colors = surfaceColors(palette);
 
   return (
     <div
@@ -51,14 +52,14 @@ function SurfaceTimeline({ segments, hoverProgress }) {
               key={i}
               style={{
                 width: `${(segmentDists[i] / totalKm) * 100}%`,
-                backgroundColor: SURFACE_COLOR[seg.surface] ?? SURFACE_COLOR.unknown,
+                backgroundColor: colors[seg.surface] ?? colors.unknown,
               }}
             />
           ))}
         </div>
         {hoverProgress != null && (
           <div
-            className="absolute top-1/2 -translate-y-1/2 w-px h-3 bg-white/90 rounded-full pointer-events-none"
+            className="absolute top-1/2 -translate-y-1/2 w-px h-3 bg-ink rounded-full pointer-events-none"
             style={{ left: `clamp(0px, ${hoverProgress * 100}%, 100%)` }}
           />
         )}
@@ -156,24 +157,24 @@ const CustomTooltip = ({ active, payload, totalDistanceKm }) => {
     const row = payload[0].payload;
     const gradeSign = row.grade > 0 ? '+' : '';
     return (
-      <div className="bg-gray-900/95 border border-gray-700 rounded-md px-2.5 py-2 text-[11px] leading-tight shadow-xl min-w-44">
+      <div className="bg-surface-raised rounded-xl px-3 py-2.5 text-[11px] leading-tight shadow-menu min-w-44">
         <div className="flex items-center justify-between gap-2 mb-1">
-          <span className="text-lime-300 font-semibold">{row.ele} m</span>
-          <span className="text-gray-400">{row.dist.toFixed(2)} km</span>
+          <span className="text-ink font-bold text-[13px] tabular-nums">{row.ele} m</span>
+          <span className="text-ink-subtle tabular-nums">{row.dist.toFixed(2)} km</span>
         </div>
-        <div className="text-gray-400 flex items-center justify-between gap-2">
+        <div className="text-ink-subtle flex items-center justify-between gap-2">
           <span>Grade</span>
-          <span className="text-gray-200">{gradeSign}{row.grade.toFixed(1)}%</span>
+          <span className="text-ink tabular-nums">{gradeSign}{row.grade.toFixed(1)}%</span>
         </div>
-        <div className="text-gray-400 flex items-center justify-between gap-2">
+        <div className="text-ink-subtle flex items-center justify-between gap-2">
           <span>Climbed / Desc.</span>
-          <span className="text-gray-200">{row.ascent}m / {row.descent}m</span>
+          <span className="text-ink tabular-nums">{row.ascent}m / {row.descent}m</span>
         </div>
-        <div className="text-gray-400 flex items-center justify-between gap-2">
+        <div className="text-ink-subtle flex items-center justify-between gap-2">
           <span>Remaining</span>
-          <span className="text-gray-200">{Math.max(0, totalDistanceKm - row.dist).toFixed(2)} km</span>
+          <span className="text-ink tabular-nums">{Math.max(0, totalDistanceKm - row.dist).toFixed(2)} km</span>
         </div>
-        <div className="text-gray-400 flex items-center justify-between gap-2">
+        <div className="text-ink-subtle flex items-center justify-between gap-2">
           <span>Surface</span>
           <span className={SURFACE_CLASS[row.surface] ?? SURFACE_CLASS.unknown}>
             {SURFACE_LABEL[row.surface] ?? SURFACE_LABEL.unknown}
@@ -190,13 +191,13 @@ const CustomTooltip = ({ active, payload, totalDistanceKm }) => {
  * @param {Array}    segments      - route segments with surface info
  * @param {Function} onHoverPoint  - called with {lat,lng} while hovering, null on leave
  */
-export default function ElevationChart({ points, segments = [], onHoverPoint }) {
+export default function ElevationChart({ points, segments = [], palette, onHoverPoint }) {
   const [hoverProgress, setHoverProgress] = useState(null);
   const data = buildChartData(points, segments);
 
   if (data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-600 text-xs">
+      <div className="flex items-center justify-center h-full text-ink-faint text-xs">
         Generate a route to see elevation profile
       </div>
     );
@@ -231,7 +232,7 @@ export default function ElevationChart({ points, segments = [], onHoverPoint }) 
 
   return (
     <div className="flex flex-col h-full w-full min-h-0">
-      <SurfaceTimeline segments={segments} hoverProgress={hoverProgress} />
+      <SurfaceTimeline segments={segments} hoverProgress={hoverProgress} palette={palette} />
       <div className="flex-1 min-h-0">
         <ResponsiveContainer width="100%" height="100%">
       <AreaChart
@@ -242,23 +243,23 @@ export default function ElevationChart({ points, segments = [], onHoverPoint }) 
       >
         <defs>
           <linearGradient id="eleGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#a3e635" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="#a3e635" stopOpacity={0.02} />
+            <stop offset="5%" stopColor={palette.accent} stopOpacity={0.3} />
+            <stop offset="95%" stopColor={palette.accent} stopOpacity={0.02} />
           </linearGradient>
         </defs>
         <XAxis
           dataKey="dist"
           type="number"
           domain={[0, data[data.length - 1].dist]}
-          tick={{ fill: '#6b7280', fontSize: 10 }}
+          tick={{ fill: palette.inkSubtle, fontSize: 10 }}
           tickLine={false}
-          axisLine={{ stroke: '#1f2937' }}
+          axisLine={{ stroke: palette.line }}
           tickFormatter={(v) => `${v}km`}
           interval="preserveStartEnd"
         />
         <YAxis
           domain={[Math.max(0, minEle - 20), maxEle + 20]}
-          tick={{ fill: '#6b7280', fontSize: 10 }}
+          tick={{ fill: palette.inkSubtle, fontSize: 10 }}
           tickLine={false}
           axisLine={false}
           tickFormatter={(v) => `${v}m`}
@@ -268,11 +269,11 @@ export default function ElevationChart({ points, segments = [], onHoverPoint }) 
         <Area
           type="monotone"
           dataKey="ele"
-          stroke="#a3e635"
+          stroke={palette.accent}
           strokeWidth={2}
           fill="url(#eleGrad)"
           dot={false}
-          activeDot={{ r: 3, fill: '#a3e635', stroke: '#030712' }}
+          activeDot={{ r: 4, fill: palette.accent, stroke: palette.canvas, strokeWidth: 2 }}
         />
       </AreaChart>
         </ResponsiveContainer>

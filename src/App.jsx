@@ -19,6 +19,7 @@ import { requestPosition } from './utils/geolocate.js';
 import { clearRoutes as clearStoredRoutes, loadRoutes, routeSetSignature, saveRoutes } from './utils/routeStorage.js';
 import { clampDistanceKm } from './constants/distance.js';
 import { useEdgeSwipe } from './hooks/useEdgeSwipe.js';
+import { useTheme } from './hooks/useTheme.js';
 import { generateRoutes } from './services/routeGenerator';
 import { mergeKeepingViewed } from './utils/routeRanking.js';
 import { recalcRoute } from './services/routeRecalculator';
@@ -103,6 +104,10 @@ export default function App() {
   // partial ranking swapped the loop on screen two or three times per search.
   const [previews, setPreviews] = useState([]);
   const [searchArea, setSearchArea] = useState(null);
+  // A fresh object per request, so picking the same place twice still moves
+  // the camera. Map clicks never set it: the user is already looking there.
+  const [focusPoint, setFocusPoint] = useState(null);
+  const { pref: themePref, palette, setPref: setThemePref } = useTheme();
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState(null);
 
@@ -185,6 +190,7 @@ export default function App() {
     try {
       const { lat, lng } = await requestPosition();
       setStartPoint({ lat, lng });
+      setFocusPoint({ lat, lng });
       setAreaPoint(null);
       setMapDragCenter(null);
       // With a start point in hand the next step is picking a distance, so
@@ -204,6 +210,7 @@ export default function App() {
 
   const handleStartSearch = useCallback((lat, lng, label) => {
     setStartPoint({ lat, lng });
+    setFocusPoint({ lat, lng });
     setAreaPoint(null);
     setMapDragCenter(null);
     setStartLabel(label);
@@ -405,10 +412,10 @@ export default function App() {
     })();
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-gray-950">
+    <div className="flex h-full w-full overflow-hidden bg-canvas">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-[9998] md:hidden"
+          className="fixed inset-0 bg-canvas/70 backdrop-blur-[2px] z-[9998] md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -416,7 +423,7 @@ export default function App() {
       <aside
         className={`
         fixed md:static top-0 left-0 h-full z-[9999] md:z-auto
-        w-72 shrink-0 flex flex-col bg-gray-950 border-r border-gray-800
+        w-72 shrink-0 flex flex-col bg-surface
         transition-transform duration-300 ease-out
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0
       `}
@@ -441,6 +448,8 @@ export default function App() {
           onGenerate={handleGenerate}
           loading={loading || refining}
           onClose={() => setSidebarOpen(false)}
+          themePref={themePref}
+          onThemeChange={setThemePref}
         />
       </aside>
 
@@ -458,9 +467,8 @@ export default function App() {
               <button
                 type="button"
                 className="absolute left-0 top-1/2 -translate-y-1/2 z-[9999] md:hidden
-                           bg-gray-900 border-y border-r border-gray-700
-                           rounded-r-xl py-5 px-1 text-gray-400 hover:text-lime-400
-                           shadow-lg transition-colors"
+                           bg-surface-raised rounded-r-2xl py-6 px-1 text-ink-muted
+                           hover:text-ink hover:bg-surface-hover shadow-float transition-colors"
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Open settings"
               >
@@ -476,6 +484,8 @@ export default function App() {
             waypoints={currentRoute?.waypoints ?? []}
             previews={previews}
             searchArea={searchArea}
+            focusPoint={focusPoint}
+            palette={palette}
             hoverPoint={hoverPoint}
             onMapClick={handleMapClick}
             onMapDrag={handleMapDrag}
@@ -510,7 +520,7 @@ export default function App() {
         </div>
 
         {currentRoute && (
-          <div className="h-44 bg-gray-950/95 border-t border-gray-800 flex flex-col px-4 py-3 gap-2 backdrop-blur-sm">
+          <div className="h-44 bg-surface border-t border-line flex flex-col px-4 py-3 gap-2.5">
             <StatsBar
               distance={currentRoute.distance}
               ascent={currentRoute.ascent}
@@ -531,6 +541,7 @@ export default function App() {
                 <ElevationChart
                   points={currentRoute.points}
                   segments={currentRoute.segments ?? []}
+                  palette={palette}
                   onHoverPoint={setHoverPoint}
                 />
               </Suspense>

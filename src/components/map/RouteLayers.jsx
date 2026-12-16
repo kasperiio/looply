@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Polyline, Marker, CircleMarker } from 'react-leaflet';
 import { calcRouteDistanceKm, markersAlongRoute } from '../../utils/geo.js';
-import { SURFACE_COLOR } from '../../constants/surface.js';
+import { surfaceColors } from '../../constants/surface.js';
 import { directionIcon, startIcon, waypointIcon } from './icons.js';
 
 // About one arrow per km, within limits that keep a 2 km loop readable and a
@@ -15,9 +15,11 @@ export default function RouteLayers({
   waypoints,
   hoverPoint,
   startPoint,
+  palette,
   onWaypointDrag,
   onRouteDoubleClick,
 }) {
+  const surfaceColor = surfaceColors(palette);
   const arrows = useMemo(() => {
     const points = drawSegments.flatMap((s) => s.points);
     const count = Math.min(MAX_ARROWS, Math.max(MIN_ARROWS, Math.round(calcRouteDistanceKm(points))));
@@ -32,7 +34,7 @@ export default function RouteLayers({
         <Polyline
           key={`preview-${i}`}
           positions={pts.map(([lat, lng]) => [lat, lng])}
-          pathOptions={{ color: '#a3e635', weight: 2.5, opacity: 0.35, interactive: false }}
+          pathOptions={{ color: palette.accent, weight: 2.5, opacity: 0.35, interactive: false }}
         />
       ))}
 
@@ -41,7 +43,7 @@ export default function RouteLayers({
           key={`glow-${i}`}
           positions={pts.map(([lat, lng]) => [lat, lng])}
           pathOptions={{
-            color: SURFACE_COLOR[surface] ?? SURFACE_COLOR.unknown,
+            color: surfaceColor[surface] ?? surfaceColor.unknown,
             weight: 10,
             opacity: 0.12,
           }}
@@ -53,7 +55,7 @@ export default function RouteLayers({
           key={`line-${i}`}
           positions={pts.map(([lat, lng]) => [lat, lng])}
           pathOptions={{
-            color: SURFACE_COLOR[surface] ?? SURFACE_COLOR.unknown,
+            color: surfaceColor[surface] ?? surfaceColor.unknown,
             weight: 3.5,
             opacity: 0.95,
           }}
@@ -103,12 +105,12 @@ export default function RouteLayers({
           <CircleMarker
             center={[hoverPoint.lat, hoverPoint.lng]}
             radius={9}
-            pathOptions={{ color: '#a3e635', fillColor: '#a3e635', fillOpacity: 0.15, weight: 1.5 }}
+            pathOptions={{ color: palette.accent, fillColor: palette.accent, fillOpacity: 0.15, weight: 1.5 }}
           />
           <CircleMarker
             center={[hoverPoint.lat, hoverPoint.lng]}
             radius={5}
-            pathOptions={{ color: '#030712', fillColor: '#a3e635', fillOpacity: 1, weight: 2 }}
+            pathOptions={{ color: palette.canvas, fillColor: palette.accent, fillOpacity: 1, weight: 2 }}
           />
         </>
       )}

@@ -6,17 +6,22 @@ import {
   DisableDoubleClickZoom,
   FlyToBounds,
   FlyToSearch,
+  FlyToPoint,
   FlyToStart,
   LocateControl,
 } from './map/controls.jsx';
 import RouteLayers from './map/RouteLayers.jsx';
+import { PALETTES } from '../constants/theme.js';
 
 // CARTO basemaps require an API key since 2026 — without one the tiles are
 // served with an "API KEY REQUIRED" watermark. Key is free: carto.com/basemaps/apikey
 const CARTO_KEY = import.meta.env.VITE_CARTO_KEY;
-const TILE_URL = `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png${
-  CARTO_KEY ? `?key=${CARTO_KEY}` : ''
-}`;
+// Dark Matter and Positron: the two quiet CARTO styles, so the route stays
+// the loudest thing on the map in either theme.
+const tileUrl = (theme) =>
+  `https://basemaps.cartocdn.com/rastertiles/${theme === 'light' ? 'light_all' : 'dark_all'}/{z}/{x}/{y}{r}.png${
+    CARTO_KEY ? `?key=${CARTO_KEY}` : ''
+  }`;
 
 export default function MapView({
   startPoint,
@@ -25,6 +30,8 @@ export default function MapView({
   waypoints = [],
   previews = [],
   searchArea = null,
+  focusPoint = null,
+  palette,
   hoverPoint,
   onMapClick,
   onMapDrag,
@@ -56,7 +63,9 @@ export default function MapView({
       doubleClickZoom={false}
     >
       <TileLayer
-        url={TILE_URL}
+        // keyed so Leaflet swaps the layer; it ignores a changed url prop
+        key={palette.canvas}
+        url={tileUrl(palette === PALETTES.light ? 'light' : 'dark')}
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
         maxZoom={20}
       />
@@ -67,6 +76,7 @@ export default function MapView({
       <FlyToBounds routePoints={routePoints} />
       <FlyToSearch searchArea={searchArea} />
       <FlyToStart startPoint={startPoint} hasRoute={hasRoute} />
+      <FlyToPoint point={focusPoint} />
       <LocateControl onMapClick={onMapClick} onError={onLocateError} />
 
       <RouteLayers
@@ -75,6 +85,7 @@ export default function MapView({
         waypoints={waypoints}
         hoverPoint={hoverPoint}
         startPoint={startPoint}
+        palette={palette}
         onWaypointDrag={onWaypointDrag}
         onRouteDoubleClick={onRouteDoubleClick}
       />

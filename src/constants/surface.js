@@ -2,11 +2,17 @@
 
 export const VALID_SURFACE_PREFS = ['paved', 'any', 'trail'];
 
-export const SURFACE_COLOR = {
-  paved: '#a3e635',
-  unpaved: '#f59e0b',
-  unknown: '#94a3b8',
-};
+/**
+ * Line colors per surface for the active palette. A function, not a constant:
+ * Leaflet and the timeline need real hex values, and those differ per theme.
+ */
+export function surfaceColors(palette) {
+  return {
+    paved: palette.accent,
+    unpaved: palette.warn,
+    unknown: palette.inkMuted,
+  };
+}
 
 export const SURFACE_LABEL = {
   paved: 'Paved',
@@ -15,9 +21,9 @@ export const SURFACE_LABEL = {
 };
 
 export const SURFACE_CLASS = {
-  paved: 'text-lime-300',
-  unpaved: 'text-amber-300',
-  unknown: 'text-slate-300',
+  paved: 'text-accent-ink',
+  unpaved: 'text-warn',
+  unknown: 'text-ink-muted',
 };
 
 /** Shared with ElevationChart margins — keeps surface timeline aligned with plot area */

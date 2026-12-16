@@ -115,6 +115,16 @@ export function FlyToStart({ startPoint, hasRoute }) {
   return null;
 }
 
+/** Moves the camera to a place the user picked by name or by location. */
+export function FlyToPoint({ point }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!point) return;
+    map.flyTo([point.lat, point.lng], Math.max(map.getZoom(), 14), { duration: 1.2 });
+  }, [point, map]);
+  return null;
+}
+
 export function LocateControl({ onMapClick, onError }) {
   const map = useMap();
   useEffect(() => {
@@ -128,7 +138,7 @@ export function LocateControl({ onMapClick, onError }) {
       btn.innerHTML = LOCATE_SVG;
       btn.style.cssText = `
         display:flex;align-items:center;justify-content:center;
-        width:30px;height:30px;cursor:pointer;color:#374151;
+        cursor:pointer;
       `;
 
       L.DomEvent.disableClickPropagation(btn);

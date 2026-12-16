@@ -1,4 +1,5 @@
 import { AlertCircle, X } from 'lucide-react';
+import { FLOAT_CARD } from './styles.js';
 
 export default function MapStatusToast({ message, variant = 'error', onDismiss }) {
   if (!message) return null;
@@ -7,15 +8,11 @@ export default function MapStatusToast({ message, variant = 'error', onDismiss }
 
   return (
     <div
-      className={`absolute top-4 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm shadow-2xl backdrop-blur-sm max-w-sm ${
-        isSuccess
-          ? 'bg-lime-400/10 border-lime-400/30 text-lime-300'
-          : 'bg-red-500/10 border-red-500/30 text-red-300'
-      }`}
+      className={`absolute top-4 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-2 pl-4 pr-3 py-2.5 rounded-full text-[13px] font-medium max-w-sm text-ink ${FLOAT_CARD}`}
     >
-      {!isSuccess && <AlertCircle size={14} className="shrink-0" />}
+      <AlertCircle size={15} className={`shrink-0 ${isSuccess ? 'text-accent' : 'text-danger'}`} />
       <span>{message}</span>
-      <button type="button" onClick={onDismiss} className="ml-1 opacity-60 hover:opacity-100" aria-label="Dismiss">
+      <button type="button" onClick={onDismiss} className="ml-1 w-6 h-6 flex items-center justify-center rounded-full text-ink-subtle hover:text-ink hover:bg-surface-hover" aria-label="Dismiss">
         <X size={13} />
       </button>
     </div>

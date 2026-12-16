@@ -1,20 +1,24 @@
 import { Route, TrendingUp, ChevronLeft, ChevronRight, Download, Trash2, Layers, ArrowRightLeft } from 'lucide-react';
+import { ICON_BUTTON } from './styles.js';
 
-function StatCard({ icon: Icon, label, value, accent, className = '' }) {
+const ACTION_BUTTON =
+  'flex items-center gap-1.5 px-2 sm:px-3 rounded-xl bg-surface-raised text-ink-muted hover:bg-surface-hover hover:text-ink text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]';
+
+function StatCard({ icon: Icon, label, value, className = '' }) {
   return (
     // The value is the whole point of the card, so it never shrinks below its
     // own width: the icon is what gives way first. Between the md breakpoint
     // (where the sidebar becomes pinned) and lg there is very little room, and
     // the icon returning only at lg is what keeps "10.14 km" from becoming
     // "10…".
-    <div className={`flex items-center gap-2 bg-gray-900 border border-gray-800 rounded-lg px-2 sm:px-3 py-2 flex-1 min-w-0 ${className}`}>
+    <div className={`flex items-center gap-2.5 bg-surface-raised rounded-xl px-2.5 sm:px-3 py-2 flex-1 min-w-0 ${className}`}>
       <Icon
         size={14}
-        className={`hidden sm:max-md:block lg:block shrink-0 ${accent ? 'text-lime-400' : 'text-gray-500'}`}
+        className="hidden sm:max-md:block lg:block shrink-0 text-ink-subtle"
       />
       <div className="min-w-0">
-        <p className="text-gray-500 text-xs leading-none mb-0.5 truncate">{label}</p>
-        <p className={`font-semibold text-sm leading-none whitespace-nowrap ${accent ? 'text-lime-400' : 'text-gray-100'}`}>
+        <p className="text-ink-subtle text-[10px] font-semibold sm:uppercase sm:tracking-[0.08em] leading-none mb-1 truncate">{label}</p>
+        <p className="font-bold text-[15px] text-ink leading-none whitespace-nowrap tabular-nums">
           {value}
         </p>
       </div>
@@ -29,23 +33,23 @@ function StatCard({ icon: Icon, label, value, accent, className = '' }) {
 function RouteNav({ routeIdx, routeCount, onPrev, onNext }) {
   if (routeCount <= 1) return null;
   return (
-    <div className="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-lg px-2 py-2 flex-1 min-w-0">
+    <div className="flex items-center justify-between gap-1 bg-surface-raised rounded-xl px-1 sm:px-1.5 py-1.5 flex-1 min-w-0">
       <button
         onClick={onPrev}
-        className="text-gray-400 hover:text-lime-400 transition-colors p-0.5"
+        className={`w-6 h-6 sm:w-7 sm:h-7 bg-surface-hover ${ICON_BUTTON}`}
         aria-label="Previous route"
       >
         <ChevronLeft size={14} />
       </button>
       <div className="text-center">
-        <p className="text-gray-500 text-xs leading-none mb-0.5">Route</p>
-        <p className="font-semibold text-sm text-gray-100 leading-none">
+        <p className="text-ink-subtle text-[10px] font-semibold sm:uppercase sm:tracking-[0.08em] leading-none mb-1">Route</p>
+        <p className="font-bold text-[15px] text-ink leading-none tabular-nums whitespace-nowrap">
           {routeIdx + 1}&thinsp;/&thinsp;{routeCount}
         </p>
       </div>
       <button
         onClick={onNext}
-        className="text-gray-400 hover:text-lime-400 transition-colors p-0.5"
+        className={`w-6 h-6 sm:w-7 sm:h-7 bg-surface-hover ${ICON_BUTTON}`}
         aria-label="Next route"
       >
         <ChevronRight size={14} />
@@ -77,7 +81,6 @@ export default function StatsBar({
           icon={Route}
           label="Distance"
           value={hasData ? `${distance.toFixed(2)} km` : '—'}
-          accent={hasData}
         />
         <StatCard
           icon={TrendingUp}
@@ -107,7 +110,7 @@ export default function StatsBar({
             onClick={onReverse}
             title="Run this loop the other way"
             aria-label="Reverse route direction"
-            className="flex items-center px-2 sm:px-3 rounded-lg border border-gray-700 bg-gray-900 text-gray-300 hover:border-lime-400/50 hover:text-lime-300 text-xs font-medium transition-all"
+            className={ACTION_BUTTON}
           >
             <ArrowRightLeft size={13} />
           </button>
@@ -116,7 +119,7 @@ export default function StatsBar({
             onClick={onExportGpx}
             title="Download GPX of this route"
             aria-label="Download GPX of this route"
-            className="flex items-center gap-1.5 px-2 sm:px-3 rounded-lg border border-gray-700 bg-gray-900 text-gray-300 hover:border-lime-400/50 hover:text-lime-300 text-xs font-medium transition-all"
+            className={ACTION_BUTTON}
           >
             <Download size={13} />
             <span className="hidden md:inline">GPX</span>
@@ -126,7 +129,7 @@ export default function StatsBar({
             onClick={onClear}
             title="Clear route"
             aria-label="Clear route"
-            className="flex items-center px-2 sm:px-3 rounded-lg border border-gray-800 bg-gray-900 text-gray-500 hover:border-red-400/50 hover:text-red-300 text-xs font-medium transition-all"
+            className={`${ACTION_BUTTON} hover:!text-danger`}
           >
             <Trash2 size={13} />
           </button>

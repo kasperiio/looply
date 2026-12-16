@@ -32,7 +32,18 @@
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#030712" />
+    <meta name="theme-color" content="#0b0e0c" />
+    <!-- Runs before first paint so a light-theme user never sees a dark
+         flash. Same key and fallback as src/hooks/useTheme.js. -->
+    <script>
+      (function () {
+        var pref = 'system';
+        try { pref = localStorage.getItem('looply.theme') || 'system'; } catch (e) {}
+        var dark = !window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = pref === 'light' || pref === 'dark' ? pref : (dark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
     <!-- iOS -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

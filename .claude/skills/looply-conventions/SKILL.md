@@ -50,9 +50,13 @@ these; extend them where they live:
 
 - Plain JS ESM with explicit `.js` extensions in imports; no TypeScript.
 - Comments state constraints or non-obvious rationale, not narration.
-- Tailwind, dark-only palette: `bg-gray-950` surfaces, `lime-400` accent,
-  `border-gray-800`. Mobile-first: verify layouts at 375 px; use
-  `hidden sm:*` to shed secondary info on narrow screens.
+- Tailwind, dark + light palettes from `DESIGN.md`: tokens (`bg-surface`,
+  `bg-surface-raised`, `text-ink-muted`, `bg-accent`…) backed by CSS
+  variables built from `src/constants/theme.js`, never raw
+  `gray-*`/`lime-*` classes or hex. Check UI changes in both themes.
+  Shared control states live in `src/components/styles.js`. Mobile-first:
+  verify layouts at 375 px; use `hidden sm:*` to shed secondary info on
+  narrow screens.
 - Conventional Commits (`feat:`, `fix:`) — release-please builds the
   changelog from them.
 

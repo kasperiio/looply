@@ -1,5 +1,6 @@
 import { useId } from 'react';
 
+/** A settings row with a switch; meant to sit inside a grouped card. */
 export default function Toggle({ label, icon: Icon, checked, onChange, description }) {
   const descriptionId = useId();
 
@@ -12,27 +13,30 @@ export default function Toggle({ label, icon: Icon, checked, onChange, descripti
       aria-checked={checked}
       aria-describedby={description ? descriptionId : undefined}
       onClick={() => onChange(!checked)}
-      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all text-left ${
-        checked
-          ? 'bg-lime-400/10 border-lime-400/30 text-lime-300'
-          : 'bg-gray-900/60 border-gray-800 text-gray-400 hover:border-gray-700'
-      }`}
+      className="w-full min-h-[52px] flex items-center gap-3 px-3 py-2.5 text-left hover:bg-surface-hover transition-colors"
     >
-      <Icon size={14} className={checked ? 'text-lime-400' : 'text-gray-500'} aria-hidden="true" />
-      <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium leading-none">{label}</p>
-        {description && (
-          <p id={descriptionId} className="text-[10px] text-gray-600 mt-0.5">
-            {description}
-          </p>
-        )}
-      </div>
-      <div
+      <span
         aria-hidden="true"
-        className={`w-8 h-4 rounded-full transition-colors shrink-0 ${checked ? 'bg-lime-400' : 'bg-gray-700'}`}
+        className={`w-8 h-8 shrink-0 flex items-center justify-center rounded-full transition-colors ${
+          checked ? 'bg-accent/15 text-accent-ink' : 'bg-surface-hover text-ink-subtle'
+        }`}
       >
-        <div className={`w-3 h-3 bg-white rounded-full mt-0.5 transition-transform ${checked ? 'translate-x-4.5 ml-0.5' : 'ml-0.5'}`} />
-      </div>
+        <Icon size={15} />
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[13px] font-semibold leading-tight text-ink">{label}</span>
+        {description && (
+          <span id={descriptionId} className="block text-[11px] text-ink-subtle mt-0.5 truncate">
+            {description}
+          </span>
+        )}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`w-9 h-5 p-0.5 rounded-full transition-colors shrink-0 ${checked ? 'bg-accent' : 'bg-line-strong'}`}
+      >
+        <span className={`block w-4 h-4 rounded-full shadow transition-transform ${checked ? 'translate-x-4 bg-surface' : 'bg-ink-muted'}`} />
+      </span>
     </button>
   );
 }

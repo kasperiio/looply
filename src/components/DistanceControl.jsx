@@ -1,4 +1,5 @@
-import { Minus, Navigation, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
+import { ICON_BUTTON, SECTION_LABEL, SEGMENT_TRACK, segmentClass } from './styles.js';
 import {
   MIN_DISTANCE_KM,
   SLIDER_RESOLUTION,
@@ -42,7 +43,7 @@ export default function DistanceControl({ distance, mode, onChange }) {
         onClick={() => onChange(stepDistanceKm(distance, dir, mode))}
         disabled={atLimit}
         aria-label={label}
-        className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg border border-gray-800 bg-gray-900/60 text-gray-300 hover:border-gray-700 active:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed"
+        className={`w-11 h-11 ${ICON_BUTTON}`}
       >
         <Icon size={16} aria-hidden="true" />
       </button>
@@ -50,9 +51,9 @@ export default function DistanceControl({ distance, mode, onChange }) {
   };
 
   return (
-    <div className="space-y-2">
-      <label htmlFor="looply-distance" className="text-xs font-medium text-gray-400 flex items-center gap-1.5">
-        <Navigation size={11} className="text-lime-400" aria-hidden="true" /> Target Distance
+    <div className="space-y-2.5">
+      <label htmlFor="looply-distance" className={SECTION_LABEL}>
+        Distance
       </label>
 
       <div className="flex items-center gap-2">
@@ -60,9 +61,9 @@ export default function DistanceControl({ distance, mode, onChange }) {
         <output
           htmlFor="looply-distance"
           aria-live="polite"
-          className="flex-1 text-center text-lime-400 font-semibold text-xl tabular-nums"
+          className="flex-1 text-center text-ink font-bold text-[30px] leading-none tracking-tight tabular-nums"
         >
-          {distance} <span className="text-sm text-lime-400/70">km</span>
+          {distance} <span className="text-base font-semibold text-ink-subtle tracking-normal">km</span>
         </output>
         {stepButton(1, Plus, 'Increase distance')}
       </div>
@@ -79,9 +80,10 @@ export default function DistanceControl({ distance, mode, onChange }) {
         onChange={(e) => onChange(sliderToDistanceKm(parseInt(e.target.value, 10), mode))}
         onKeyDown={onSliderKeyDown}
         className="looply-range w-full"
+        style={{ '--fill': `${(distanceToSlider(distance, mode) / SLIDER_RESOLUTION) * 100}%` }}
       />
 
-      <div role="group" aria-label="Distance presets" className="grid grid-cols-5 gap-1.5">
+      <div role="group" aria-label="Distance presets" className={`grid grid-cols-5 ${SEGMENT_TRACK}`}>
         {presets.map((km) => {
           const selected = distance === km;
           return (
@@ -91,11 +93,7 @@ export default function DistanceControl({ distance, mode, onChange }) {
               onClick={() => onChange(km)}
               aria-pressed={selected}
               aria-label={`${km} kilometres`}
-              className={`h-9 rounded-lg border text-xs font-medium transition-all ${
-                selected
-                  ? 'bg-lime-400/10 border-lime-400/40 text-lime-300'
-                  : 'bg-gray-900/60 border-gray-800 text-gray-400 hover:border-gray-700 hover:text-gray-200'
-              }`}
+              className={`h-8 rounded-full text-xs font-semibold ${segmentClass(selected)}`}
             >
               {presetLabel(km, mode)}
             </button>

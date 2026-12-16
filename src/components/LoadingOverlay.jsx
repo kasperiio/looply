@@ -1,11 +1,12 @@
 import LooplyMark from './LooplyMark.jsx';
+import { FLOAT_CARD } from './styles.js';
 
 export default function LoadingOverlay({ message = 'Finding your route…' }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center z-[500] pointer-events-none">
-      <div className="bg-gray-950/80 backdrop-blur-sm border border-gray-800 rounded-2xl px-6 py-4 flex items-center gap-3 shadow-2xl">
-        <LooplyMark size={18} className="text-lime-400 animate-spin shrink-0" />
-        <span className="text-gray-200 text-sm font-medium">{message}</span>
+      <div className={`${FLOAT_CARD} rounded-full pl-5 pr-6 py-3.5 flex items-center gap-3`}>
+        <LooplyMark size={20} className="text-accent animate-spin shrink-0" />
+        <span className="text-ink text-sm font-semibold">{message}</span>
       </div>
     </div>
   );
