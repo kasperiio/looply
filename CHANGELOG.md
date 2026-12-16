@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/kasperiio/looply/compare/v1.10.0...v1.11.0) (2026-12-16)
+
+
+### Features
+
+* new design system, light theme and reworked sidebar ([43ad270](https://github.com/kasperiio/looply/commit/43ad27065ad11a3a3037f934a59ee80988b58dcb))
+
 ## [1.10.0](https://github.com/kasperiio/looply/compare/v1.9.1...v1.10.0) (2026-09-27)
 
 
